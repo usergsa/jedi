@@ -1,0 +1,415 @@
+<title>Links do projeto</title>
+<meta name="claude:search" content="Página de links do projeto organizada por categoria, com busca, filtro e botão para copiar cada endereço. A lista fica no código da página, em um bloco no começo do script, e é editada à mão. Parecido com uma lista de favoritos ou um índice de recursos da equipe.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: coluna única estreita, filtros em linha e lista agrupada por categoria com linhas finas (sem cartões). */
+:root {
+  --bg: #f2f5f7;
+  --surface: #ffffff;
+  --fg: #13202b;
+  --muted: #5a6b79;
+  --line: #d9e1e7;
+  --accent: #0c6b8a;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcedf3;
+  --c-doc: #2f6fd0;
+  --c-design: #a6428f;
+  --c-code: #2a7d5f;
+  --c-meet: #b5701a;
+  --c-ref: #6a55c4;
+  --c-other: #5f6e7a;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1419;
+    --surface: #141d24;
+    --fg: #e4ebf0;
+    --muted: #93a4b1;
+    --line: #26333d;
+    --accent: #4cb4d3;
+    --accent-fg: #07222c;
+    --accent-soft: #16323d;
+    --c-doc: #6ea3f2;
+    --c-design: #d98bc9;
+    --c-code: #5cc7a0;
+    --c-meet: #e3a24f;
+    --c-ref: #a595ee;
+    --c-other: #9aa9b5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1419;
+  --surface: #141d24;
+  --fg: #e4ebf0;
+  --muted: #93a4b1;
+  --line: #26333d;
+  --accent: #4cb4d3;
+  --accent-fg: #07222c;
+  --accent-soft: #16323d;
+  --c-doc: #6ea3f2;
+  --c-design: #d98bc9;
+  --c-code: #5cc7a0;
+  --c-meet: #e3a24f;
+  --c-ref: #a595ee;
+  --c-other: #9aa9b5;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 52ch; }
+.count { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+input, button { font: inherit; color: inherit; }
+input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--fg);
+}
+input::placeholder { color: var(--muted); opacity: 0.8; }
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button { cursor: pointer; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.search { flex: 1 1 220px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip .n { font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
+
+.groups { display: flex; flex-direction: column; gap: 28px; }
+.group h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.group h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--c-other)); }
+.group h2 .n { margin-left: auto; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.group .row:last-child { border-bottom: 0; }
+.tile {
+  grid-row: span 2;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--tc, var(--c-other));
+  background: color-mix(in srgb, var(--tc, var(--c-other)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc, var(--c-other)) 35%, transparent);
+}
+.main { min-width: 0; }
+.main a.t {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.main a.t:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.dom { display: block; font-family: var(--f-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.note { grid-column: 2 / 3; margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.acts { grid-column: 3; grid-row: 1 / span 2; justify-self: end; }
+.ib {
+  height: 32px; min-width: 32px; padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ib:hover { background: var(--accent-soft); color: var(--fg); }
+.ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty strong { display: block; color: var(--fg); font-family: var(--f-display); font-size: 1.1rem; margin-bottom: 4px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--fg);
+  color: var(--bg);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+  max-width: calc(100vw - 32px);
+}
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+@media (max-width: 640px) {
+  .row { grid-template-columns: 36px minmax(0, 1fr); }
+  .acts { grid-column: 2; grid-row: auto; justify-self: start; margin-left: -8px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Links do projeto</h1>
+      <p class="sub">Documentos, designs, repositórios e reuniões num só lugar.</p>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </header>
+
+  <div class="tools">
+    <input class="search" type="search" id="q" placeholder="Buscar por título, endereço ou nota" aria-label="Buscar links">
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
+  </div>
+
+  <main class="groups" id="groups"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   LISTA DE LINKS: edite aqui.
+   Um link por linha, no formato:
+     { title: "Nome do link", url: "https://...", cat: "doc", note: "Para que serve" },
+
+   cat aceita: "doc" (Documentos), "design" (Design), "code" (Código),
+               "meet" (Reuniões), "ref" (Referências), "other" (Outros).
+   note é opcional. Coloque  pinned: true  para fixar o link no topo.
+   Os três itens abaixo são exemplos: troque ou apague.
+   ========================================================================== */
+var LINKS = [
+  { title: "Planilha", url: "https://docs.google.com/spreadsheets/d/1SCJNvKZc9N6gQBhO4GOx3hDRUJGe0oMCdptkt8WtGgk/edit?gid=1836470758#gid=1836470758", cat: "doc", note: "App em desenvolvimento.", pinned: true },
+  { title: "Protótipo das telas (exemplo)", url: "https://exemplo.com/prototipo", cat: "design", note: "Exemplo: substitua pelo link real." },
+  { title: "Repositório (exemplo)", url: "https://exemplo.com/repositorio", cat: "code", note: "Exemplo: substitua pelo link real." }
+];
+/* ========================== fim da lista =============================== */
+
+(function () {
+  var CATS = [
+    { id: "doc", name: "Documentos", color: "var(--c-doc)" },
+    { id: "design", name: "Design", color: "var(--c-design)" },
+    { id: "code", name: "Código", color: "var(--c-code)" },
+    { id: "meet", name: "Reuniões", color: "var(--c-meet)" },
+    { id: "ref", name: "Referências", color: "var(--c-ref)" },
+    { id: "other", name: "Outros", color: "var(--c-other)" }
+  ];
+  function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return CATS[CATS.length - 1]; }
+
+  var filterCat = "all";
+  var query = "";
+  var $ = function (id) { return document.getElementById(id); };
+  var groupsEl = $("groups"), chipsEl = $("chips"), countEl = $("count");
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+
+  function copyIcon() {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    ["M9 9h10v10H9z", "M5 15V5h10"].forEach(function (d) {
+      var p = document.createElementNS(ns, "path"); p.setAttribute("d", d); s.appendChild(p);
+    });
+    return s;
+  }
+
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
+  function safeHref(u) { return typeof u === "string" && u.indexOf("https://") === 0 ? u : null; }
+
+  async function copyUrl(it) {
+    var ok = false;
+    try { await navigator.clipboard.writeText(it.url); ok = true; } catch (e) {}
+    if (!ok) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = it.url; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    toast(ok ? "Endereço copiado" : "Não consegui copiar, selecione o endereço manualmente");
+  }
+
+  function matches(it) {
+    if (filterCat !== "all" && cat(it.cat).id !== filterCat) return false;
+    if (!query) return true;
+    var hay = (it.title + " " + it.url + " " + (it.note || "")).toLowerCase();
+    return hay.indexOf(query) >= 0;
+  }
+
+  function renderChips() {
+    chipsEl.textContent = "";
+    var counts = { all: LINKS.length };
+    CATS.forEach(function (c) { counts[c.id] = 0; });
+    LINKS.forEach(function (it) { counts[cat(it.cat).id]++; });
+    var defs = [{ id: "all", name: "Todos" }].concat(CATS.filter(function (c) { return counts[c.id] > 0; }));
+    defs.forEach(function (c) {
+      var b = el("button", "chip");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(filterCat === c.id));
+      b.appendChild(document.createTextNode(c.name + " "));
+      b.appendChild(el("span", "n", String(counts[c.id])));
+      b.addEventListener("click", function () { filterCat = c.id; render(); });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function rowFor(it) {
+    var c = cat(it.cat);
+    var row = el("div", "row");
+    row.style.setProperty("--tc", c.color);
+    var tile = el("div", "tile", (it.title || "?").trim().charAt(0).toUpperCase());
+    tile.setAttribute("aria-hidden", "true");
+    row.appendChild(tile);
+
+    var main = el("div", "main");
+    var href = safeHref(it.url);
+    var t;
+    if (href) { t = el("a", "t", it.title || hostOf(it.url)); t.href = href; t.target = "_blank"; t.rel = "noopener noreferrer"; }
+    else { t = el("span", "t", it.title || it.url || ""); }
+    main.appendChild(t);
+    main.appendChild(el("span", "dom", hostOf(it.url || "")));
+    row.appendChild(main);
+
+    if (it.note) row.appendChild(el("p", "note", it.note));
+
+    var acts = el("div", "acts");
+    var copy = el("button", "ib");
+    copy.type = "button";
+    copy.title = "Copiar endereço";
+    copy.setAttribute("aria-label", "Copiar endereço de " + (it.title || it.url));
+    copy.appendChild(copyIcon());
+    copy.addEventListener("click", function () { copyUrl(it); });
+    acts.appendChild(copy);
+    row.appendChild(acts);
+    return row;
+  }
+
+  function section(title, color, list) {
+    var g = el("section", "group");
+    var h = el("h2");
+    var dot = el("span", "dot"); dot.style.setProperty("--dot", color);
+    h.appendChild(dot);
+    h.appendChild(document.createTextNode(title));
+    h.appendChild(el("span", "n", String(list.length)));
+    g.appendChild(h);
+    list.forEach(function (it) { g.appendChild(rowFor(it)); });
+    return g;
+  }
+
+  function render() {
+    renderChips();
+    countEl.textContent = LINKS.length + (LINKS.length === 1 ? " link" : " links");
+    groupsEl.textContent = "";
+    var shown = LINKS.filter(matches);
+
+    if (!LINKS.length) {
+      var e = el("div", "empty");
+      e.appendChild(el("strong", null, "Nenhum link por aqui ainda"));
+      e.appendChild(document.createTextNode("Adicione links na lista LINKS, no começo do script da página."));
+      groupsEl.appendChild(e);
+      return;
+    }
+    if (!shown.length) {
+      var e2 = el("div", "empty");
+      e2.appendChild(el("strong", null, "Nada encontrado"));
+      e2.appendChild(document.createTextNode("Tente outra busca ou escolha Todos nas categorias."));
+      groupsEl.appendChild(e2);
+      return;
+    }
+    var pinned = shown.filter(function (i) { return i.pinned; });
+    if (pinned.length) groupsEl.appendChild(section("Fixados", "var(--accent)", pinned));
+    CATS.forEach(function (c) {
+      var list = shown.filter(function (i) { return !i.pinned && cat(i.cat).id === c.id; });
+      if (list.length) groupsEl.appendChild(section(c.name, c.color, list));
+    });
+  }
+
+  $("q").addEventListener("input", function (e) { query = e.target.value.trim().toLowerCase(); render(); });
+  render();
+})();
+</script>
